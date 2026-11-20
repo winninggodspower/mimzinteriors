@@ -94,7 +94,7 @@ export default function HomeFeature() {
                 will-change-transform
               "
             >
-              <source src="/videos/Ilovenew-hero.mp4" type="video/mp4" />
+              <source src="/videos/IMG_6260.mov" type="video/mp4" />
             </video>
             <div className="absolute inset-0 bg-black/5" />
           </motion.div>
