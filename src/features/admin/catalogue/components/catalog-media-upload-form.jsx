@@ -12,6 +12,25 @@ const initialState = {
   resetToken: 0,
 }
 
+function getImageLayout(file) {
+  return new Promise((resolve, reject) => {
+    const image = document.createElement("img")
+    const url = URL.createObjectURL(file)
+
+    image.onload = () => {
+      URL.revokeObjectURL(url)
+      resolve(image.naturalWidth >= image.naturalHeight ? "row" : "column")
+    }
+
+    image.onerror = () => {
+      URL.revokeObjectURL(url)
+      reject(new Error(`Unable to read ${file.name}`))
+    }
+
+    image.src = url
+  })
+}
+
 function SubmitButton({ idleLabel, pendingLabel, disabled = false }) {
   const { pending } = useFormStatus()
   const isDisabled = pending || disabled
@@ -41,6 +60,9 @@ export default function CatalogMediaUploadForm({
   const [selectedFiles, setSelectedFiles] = useState([])
   const [previewUrls, setPreviewUrls] = useState([])
   const [fileError, setFileError] = useState("")
+  const [aspectRatioError, setAspectRatioError] = useState("")
+  const [selectedSlot, setSelectedSlot] = useState(allowedSlots.includes("column") ? "column" : allowedSlots[0])
+  const [detectedSlot, setDetectedSlot] = useState(null)
   const [isUploading, setIsUploading] = useState(false)
   const formRef = useRef(null)
   const fileInputRef = useRef(null)
@@ -82,10 +104,38 @@ export default function CatalogMediaUploadForm({
     const files = Array.from(event.target.files || [])
     setSelectedFiles(files)
     setFileError(getImageUploadError(files) || "")
+    setAspectRatioError("")
+    setDetectedSlot(null)
 
     const nextPreviewUrls = files.slice(0, 4).map((file) => URL.createObjectURL(file))
     previewUrlsRef.current = nextPreviewUrls
     setPreviewUrls(nextPreviewUrls)
+
+    if (files.length === 0) {
+      return
+    }
+
+    Promise.all(files.map(getImageLayout))
+      .then((layouts) => {
+        const detectedLayout = layouts.every((layout) => layout === layouts[0]) ? layouts[0] : null
+
+        if (!detectedLayout) {
+          setAspectRatioError("Upload portrait images together for Column or landscape images together for Row.")
+          return
+        }
+
+        setDetectedSlot(detectedLayout)
+
+        if (!allowedSlots.includes(detectedLayout)) {
+          setAspectRatioError(`These images must use the ${detectedLayout === "row" ? "Row" : "Column"} layout.`)
+          return
+        }
+
+        setSelectedSlot(detectedLayout)
+      })
+      .catch((error) => {
+        setAspectRatioError(error.message)
+      })
   }
 
   return (
@@ -99,6 +149,11 @@ export default function CatalogMediaUploadForm({
 
         if (errorMessage) {
           setFileError(errorMessage)
+          return
+        }
+
+        if (aspectRatioError) {
+          setFileError(aspectRatioError)
           return
         }
 
@@ -135,11 +190,20 @@ export default function CatalogMediaUploadForm({
             <select
               id={`slot-${entityId}`}
               name="slot"
-              defaultValue={allowedSlots.includes("column") ? "column" : allowedSlots[0]}
+              value={selectedSlot}
+              onChange={(event) => {
+                const nextSlot = event.target.value
+                setSelectedSlot(nextSlot)
+                setAspectRatioError(
+                  detectedSlot && nextSlot !== detectedSlot
+                    ? `These images must use the ${detectedSlot === "row" ? "Row" : "Column"} layout.`
+                    : "",
+                )
+              }}
               className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
             >
-              {allowedSlots.includes("row") ? <option value="row">Row</option> : null}
-              {allowedSlots.includes("column") ? <option value="column">Column</option> : null}
+              {allowedSlots.includes("row") ? <option value="row">Row (Landscape)</option> : null}
+              {allowedSlots.includes("column") ? <option value="column">Column (Portrait)</option> : null}
             </select>
           </div>
 
@@ -189,7 +253,7 @@ export default function CatalogMediaUploadForm({
           {previewUrls.length > 0 ? (
             <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
               {previewUrls.map((url, index) => (
-                <img key={`${url}-${index}`} src={url} alt="Selected upload preview" className="h-20 w-full rounded-md bg-slate-50 object-contain" />
+                <img key={`${url}-${index}`} src={url} alt="Selected upload preview" className="block max-h-20 w-full rounded-md bg-slate-50 object-contain" />
               ))}
             </div>
           ) : null}
@@ -197,6 +261,7 @@ export default function CatalogMediaUploadForm({
       </div>
 
       {fileError ? <p className="text-sm text-red-600">{fileError}</p> : null}
+      {aspectRatioError && !fileError ? <p className="text-sm text-amber-700">{aspectRatioError}</p> : null}
 
       {state?.message && !fileError ? (
         <p className={`text-sm ${state.status === "error" ? "text-red-600" : "text-emerald-600"}`}>{state.message}</p>

@@ -105,18 +105,16 @@ export default function CatalogueDetailView({
                   {pair.map((imageSrc, imageIndex) => (
                     <motion.div
                       key={`col-${pairIndex}-${imageIndex}`}
-                      className="group relative w-full h-215 overflow-hidden bg-[#f2f2f2]"
+                      className="group relative w-full overflow-hidden bg-[#f2f2f2]"
                       variants={fadeUpItem({ y: 20, duration: 0.56, delay: pairIndex * 0.04 + imageIndex * 0.03 })}
                       initial="hidden"
                       whileInView="visible"
                       viewport={{ once: true, amount: 0.24 }}
                     >
-                      <Image
+                      <img
                         src={imageSrc}
                         alt={`${data?.title || entityLabel} detail ${pairIndex * 2 + imageIndex + 1}`}
-                        fill
-                        className="object-contain transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                        sizes="(min-width: 1024px) 50vw, 100vw"
+                        className="block h-auto w-full"
                         onError={handleImageError}
                       />
                     </motion.div>
@@ -125,18 +123,16 @@ export default function CatalogueDetailView({
 
                 {rows[pairIndex] ? (
                   <motion.div
-                    className="group relative mb-[clamp(4px,0.42vw,8px)] w-full h-200 overflow-hidden bg-[#f2f2f2]"
+                    className="group relative mb-[clamp(4px,0.42vw,8px)] w-full overflow-hidden bg-[#f2f2f2]"
                     variants={fadeUpItem({ y: 24, duration: 0.6, delay: pairIndex * 0.06 + 0.05 })}
                     initial="hidden"
                     whileInView="visible"
                     viewport={{ once: true, amount: 0.2 }}
                   >
-                    <Image
+                    <img
                       src={rows[pairIndex]}
                       alt={`${data?.title || entityLabel} row ${pairIndex + 1}`}
-                      fill
-                      className="object-contain transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                      sizes="100vw"
+                      className="block h-auto w-full"
                       onError={handleImageError}
                     />
                   </motion.div>
