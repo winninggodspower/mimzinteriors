@@ -61,19 +61,29 @@ export default async function AdminProjectPage() {
         ) : (
           <div className="mt-4 grid gap-4">
             {projects.map((project) => (
-              <article key={project.id} className="grid gap-4 rounded-xl border border-slate-200 p-4 md:grid-cols-[120px_1fr_auto] md:items-center">
-                <img
-                  src={project.profileImage}
-                  alt={project.title}
-                  className="h-24 w-30 rounded-lg object-cover"
+              <article key={project.id} className="relative grid gap-4 rounded-xl border border-slate-200 p-4 md:grid-cols-[120px_1fr_auto] md:items-center">
+                <Link
+                  href={`/admin/project/${project.id}/images`}
+                  aria-label={`Manage images for ${project.title}`}
+                  className="absolute inset-0 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#B58A2A] focus:ring-offset-2"
                 />
 
-                <div>
+                <div className="relative z-10 pointer-events-none">
+                  <img
+                    src={project.profileImage}
+                    alt={project.title}
+                    className="h-24 w-30 rounded-lg object-cover"
+                  />
+                </div>
+
+                <div className="relative z-10 pointer-events-none">
                   <h3 className="text-lg font-semibold text-slate-900">{project.title}</h3>
                   <p className="mt-1 text-sm text-slate-600">{project.description}</p>
                   <div className="mt-2 flex flex-wrap items-center gap-3">
                     <TagBadge tag={project.tag} />
-                    <TagEditForm projectId={project.id} currentTag={project.tag} action={updateProjectTagAction} />
+                    <span className="pointer-events-auto">
+                      <TagEditForm projectId={project.id} currentTag={project.tag} action={updateProjectTagAction} />
+                    </span>
                     <p className="text-xs text-slate-500">Detail images: {project.mediaCount}</p>
                     <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
                       {project.isPublished ? "Published" : "Unpublished"}
@@ -84,7 +94,7 @@ export default async function AdminProjectPage() {
                   </div>
                 </div>
 
-                <div className="flex flex-col items-start gap-2 md:items-end">
+                <div className="relative z-10 flex flex-col items-start gap-2 md:items-end">
                   <Link
                     href={`/admin/project/${project.id}/images`}
                     className="rounded-lg border border-[#B58A2A]/40 bg-[#FFF7E5] px-4 py-2 text-sm font-medium text-[#7A5B1B] hover:bg-[#F9ECCF]"
