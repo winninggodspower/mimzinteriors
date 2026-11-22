@@ -189,7 +189,7 @@ export default function CatalogMediaUploadForm({
           {previewUrls.length > 0 ? (
             <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
               {previewUrls.map((url, index) => (
-                <img key={`${url}-${index}`} src={url} alt="Selected upload preview" className="h-20 w-full rounded-md object-cover" />
+                <img key={`${url}-${index}`} src={url} alt="Selected upload preview" className="h-20 w-full rounded-md bg-slate-50 object-contain" />
               ))}
             </div>
           ) : null}

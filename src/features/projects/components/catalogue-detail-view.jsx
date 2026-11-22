@@ -115,7 +115,7 @@ export default function CatalogueDetailView({
                         src={imageSrc}
                         alt={`${data?.title || entityLabel} detail ${pairIndex * 2 + imageIndex + 1}`}
                         fill
-                        className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                        className="object-contain transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
                         sizes="(min-width: 1024px) 50vw, 100vw"
                         onError={handleImageError}
                       />
@@ -135,7 +135,7 @@ export default function CatalogueDetailView({
                       src={rows[pairIndex]}
                       alt={`${data?.title || entityLabel} row ${pairIndex + 1}`}
                       fill
-                      className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                      className="object-contain transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
                       sizes="100vw"
                       onError={handleImageError}
                     />

@@ -22,7 +22,7 @@ export default function CatalogMediaGrid({
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {media.map((item) => (
         <article key={item.id} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          <img src={item.imageUrl} alt="Accessory image" className="h-44 w-full object-cover" />
+          <img src={item.imageUrl} alt="Uploaded media" className="h-44 w-full bg-slate-50 object-contain" />
 
           <div className="space-y-3 p-3">
             {showLayoutMeta ? (
