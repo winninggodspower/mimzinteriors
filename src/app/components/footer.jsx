@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Icon } from "@iconify/react";
-import patterns from "@assets/images/patterns.svg";
 
 const socialLinks = [
   { name: "Instagram", href: "https://www.instagram.com/mimz_interiors/", icon: "simple-icons:instagram", size: "text-[24px]" },

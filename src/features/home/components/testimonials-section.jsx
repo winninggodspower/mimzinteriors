@@ -22,7 +22,7 @@ export default function TestimonialsSection({ testimonials }) {
           </a>
         </div>
 
-        <div className="mt-7 md:mt-10 bg-[#CEAD8B]/30 max-md:h-100 h-112.5 flex items-center justify-start overflow-hidden">
+        <div className="mt-7 md:mt-10 bg-[#CEAD8B]/30 max-md:h-100 h-90 flex items-center justify-start overflow-hidden">
           <Marquee
             pauseOnHover
             repeat={3}
