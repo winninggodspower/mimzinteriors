@@ -1,7 +1,7 @@
 import { getImageUploadError } from "@/lib/upload-limits"
 
-export async function uploadImagesDirectly(files, folder) {
-  const errorMessage = getImageUploadError(files)
+export async function uploadImagesDirectly(files, folder, limits) {
+  const errorMessage = getImageUploadError(files, limits)
 
   if (errorMessage) {
     throw new Error(errorMessage)

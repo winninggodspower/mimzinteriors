@@ -3,8 +3,17 @@
 import { useActionState, useEffect, useMemo, useRef, useState } from "react"
 import { useFormStatus } from "react-dom"
 import { ImagePlus, Loader2 } from "lucide-react"
-import { getImageUploadError } from "@/lib/upload-limits"
+import {
+  getImageUploadError,
+  MAX_BULK_IMAGE_UPLOAD_BYTES,
+  MAX_BULK_IMAGE_UPLOAD_LABEL,
+} from "@/lib/upload-limits"
 import { uploadImagesDirectly } from "../lib/direct-upload"
+
+const bulkUploadLimits = {
+  maxBytes: MAX_BULK_IMAGE_UPLOAD_BYTES,
+  maxLabel: MAX_BULK_IMAGE_UPLOAD_LABEL,
+}
 
 const initialState = {
   status: "idle",
@@ -103,7 +112,7 @@ export default function CatalogMediaUploadForm({
 
     const files = Array.from(event.target.files || [])
     setSelectedFiles(files)
-    setFileError(getImageUploadError(files) || "")
+    setFileError(getImageUploadError(files, bulkUploadLimits) || "")
     setAspectRatioError("")
     setDetectedSlot(null)
 
@@ -145,7 +154,7 @@ export default function CatalogMediaUploadForm({
       onSubmit={async (event) => {
         event.preventDefault()
         const form = event.currentTarget
-        const errorMessage = getImageUploadError(selectedFiles)
+        const errorMessage = getImageUploadError(selectedFiles, bulkUploadLimits)
 
         if (errorMessage) {
           setFileError(errorMessage)
@@ -166,7 +175,7 @@ export default function CatalogMediaUploadForm({
         setIsUploading(true)
 
         try {
-          const uploadedImages = await uploadImagesDirectly(selectedFiles, cloudinaryFolder)
+          const uploadedImages = await uploadImagesDirectly(selectedFiles, cloudinaryFolder, bulkUploadLimits)
           const formData = new FormData(form)
           formData.delete("images")
           formData.append("uploadedImages", JSON.stringify(uploadedImages))
