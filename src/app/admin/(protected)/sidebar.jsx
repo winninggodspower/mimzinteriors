@@ -4,7 +4,8 @@ import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { signOut } from "next-auth/react"
-import { LayoutDashboard, BriefcaseBusiness, LogOut } from "lucide-react"
+import { useState } from "react"
+import { LayoutDashboard, BriefcaseBusiness, LogOut, Menu, X } from "lucide-react"
 
 const navItems = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
@@ -13,21 +14,35 @@ const navItems = [
 
 export default function AdminSidebar() {
   const pathname = usePathname()
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
   return (
-    <aside className="flex h-full w-full flex-col overflow-y-auto border-r border-[#B58A2A]/60 bg-black text-[#E8C678]">
-      <div className="flex items-center justify-center border-b border-[#B58A2A]/60 px-5 py-7">
+    <aside className="flex w-full flex-col overflow-y-auto border-b border-[#B58A2A]/60 bg-black text-[#E8C678] lg:h-full lg:border-b-0 lg:border-r">
+      <div className="flex items-center justify-between border-b border-[#B58A2A]/60 px-4 py-2 lg:justify-center lg:px-5 lg:py-7">
         <Image
           src={'/mimz-mascut.png'}
           alt="Mimz Interiors"
           width={84}
           height={84}
-          className="h-21 w-21 object-contain"
+          className="h-12 w-12 object-contain lg:h-21 lg:w-21"
           priority
         />
+        <button
+          type="button"
+          aria-label={isMobileMenuOpen ? "Close admin navigation" : "Open admin navigation"}
+          aria-expanded={isMobileMenuOpen}
+          aria-controls="admin-navigation"
+          onClick={() => setIsMobileMenuOpen((isOpen) => !isOpen)}
+          className="rounded-lg p-2 text-[#E8C678] hover:bg-[#120C03] focus:outline-none focus:ring-2 focus:ring-[#CBA14A] lg:hidden"
+        >
+          {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+        </button>
       </div>
 
-      <nav className="flex-1 px-3 py-5">
+      <nav
+        id="admin-navigation"
+        className={`${isMobileMenuOpen ? "block" : "hidden"} flex-1 px-3 py-3 lg:block lg:py-5`}
+      >
         <ul className="space-y-2">
           {navItems.map((item) => {
             const Icon = item.icon
@@ -37,6 +52,7 @@ export default function AdminSidebar() {
               <li key={item.href}>
                 <Link
                   href={item.href}
+                  onClick={() => setIsMobileMenuOpen(false)}
                   className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-base font-medium transition-all duration-200 ${
                     isActive
                       ? "border-[#CBA14A] bg-[#1A1205] text-[#F4D891]"
@@ -52,7 +68,7 @@ export default function AdminSidebar() {
         </ul>
       </nav>
 
-      <div className="border-t border-[#B58A2A]/60 p-3">
+      <div className={`${isMobileMenuOpen ? "block" : "hidden"} border-t border-[#B58A2A]/60 p-3 lg:block`}>
         <button
           type="button"
           onClick={() => signOut({ callbackUrl: "/admin/login" })}
