@@ -6,13 +6,13 @@ import dbConnect from "@/lib/mongoose"
 import Apartment from "@/models/apartment"
 import ApartmentMedia from "@/models/apartmentMedia"
 import {
-  destroyCloudinaryImage,
+  destroyStoredImage,
   getSafeOrderStart,
   getUploadedImages,
   VALID_MEDIA_SLOTS,
-} from "@/lib/cloudinary"
+} from "@/lib/r2"
 
-const APARTMENT_CLOUDINARY_FOLDER = "mimzinteriors/apartments"
+const APARTMENT_UPLOAD_FOLDER = "mimzinteriors/apartments"
 
 export async function getAdminApartments() {
   await dbConnect()
@@ -48,7 +48,7 @@ export async function createApartmentAction(formData) {
     throw new Error("Title and description are required")
   }
 
-  const [uploaded] = getUploadedImages(formData, APARTMENT_CLOUDINARY_FOLDER)
+  const [uploaded] = getUploadedImages(formData, APARTMENT_UPLOAD_FOLDER)
   await dbConnect()
 
   await Apartment.create({
@@ -85,7 +85,7 @@ export async function createApartmentFormAction(previousState, formData) {
 export async function uploadApartmentMediaAction(formData) {
   const apartmentId = String(formData.get("apartmentId") || "").trim()
   const slot = String(formData.get("slot") || "column").trim().toLowerCase()
-  const uploadedResults = getUploadedImages(formData, APARTMENT_CLOUDINARY_FOLDER)
+  const uploadedResults = getUploadedImages(formData, APARTMENT_UPLOAD_FOLDER)
   const orderStart = getSafeOrderStart(formData.get("orderStart"))
 
   if (!apartmentId) {
@@ -184,7 +184,7 @@ export async function deleteApartmentMediaAction(formData) {
     throw new Error("Media not found")
   }
 
-  await destroyCloudinaryImage(media.imagePublicId, "apartment image")
+  await destroyStoredImage(media.imagePublicId, media.imageUrl, "apartment image")
   await ApartmentMedia.deleteOne({ _id: mediaId })
 
   revalidatePath("/admin/apartment")
@@ -245,10 +245,10 @@ export async function deleteApartmentAction(formData) {
 
   const mediaItems = await ApartmentMedia.find({ apartmentId }).lean()
 
-  await destroyCloudinaryImage(apartment.imagePublicId, "apartment profile image")
+  await destroyStoredImage(apartment.imagePublicId, apartment.profileImage, "apartment profile image")
 
   await Promise.all(
-    mediaItems.map((media) => destroyCloudinaryImage(media.imagePublicId, "apartment media image")),
+    mediaItems.map((media) => destroyStoredImage(media.imagePublicId, media.imageUrl, "apartment media image")),
   )
 
   await Promise.all([

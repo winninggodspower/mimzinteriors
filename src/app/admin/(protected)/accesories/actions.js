@@ -5,11 +5,11 @@ import { redirect } from "next/navigation"
 import dbConnect from "@/lib/mongoose"
 import AccessoryMedia from "@/models/accessoryMedia"
 import {
-  destroyCloudinaryImage,
+  destroyStoredImage,
   getUploadedImages,
-} from "@/lib/cloudinary"
+} from "@/lib/r2"
 
-const ACCESSORIES_CLOUDINARY_FOLDER = "mimzinteriors/accessories"
+const ACCESSORIES_UPLOAD_FOLDER = "mimzinteriors/accessories"
 
 export async function getAdminAccessoryImages() {
   await dbConnect()
@@ -25,7 +25,7 @@ export async function getAdminAccessoryImages() {
 }
 
 export async function uploadAccessoryMediaAction(formData) {
-  const uploadedResults = getUploadedImages(formData, ACCESSORIES_CLOUDINARY_FOLDER)
+  const uploadedResults = getUploadedImages(formData, ACCESSORIES_UPLOAD_FOLDER)
   await dbConnect()
 
   const mediaDocuments = uploadedResults.map((uploaded) => ({
@@ -73,7 +73,7 @@ export async function deleteAccessoryMediaAction(formData) {
     throw new Error("Media not found")
   }
 
-  await destroyCloudinaryImage(media.imagePublicId, "accessory image")
+  await destroyStoredImage(media.imagePublicId, media.imageUrl, "accessory image")
   await AccessoryMedia.deleteOne({ _id: mediaId })
 
   revalidatePath("/admin/accesories")

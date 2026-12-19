@@ -40,7 +40,7 @@ export default function CatalogItemUploadForm({
   descriptionPlaceholder,
   submitLabel,
   submittingLabel,
-  cloudinaryFolder,
+  uploadFolder,
 }) {
   const [isOpen, setIsOpen] = useState(false)
   const [previewUrl, setPreviewUrl] = useState("")
@@ -157,7 +157,7 @@ export default function CatalogItemUploadForm({
               return
             }
 
-            if (!cloudinaryFolder || !file) {
+            if (!uploadFolder || !file) {
               setFileError("Select an image.")
               return
             }
@@ -166,7 +166,7 @@ export default function CatalogItemUploadForm({
             setIsUploading(true)
 
             try {
-              const [uploadedImage] = await uploadImagesDirectly([file], cloudinaryFolder)
+              const [uploadedImage] = await uploadImagesDirectly([file], uploadFolder)
               const formData = new FormData(form)
               formData.delete("image")
               formData.append("uploadedImages", JSON.stringify([uploadedImage]))

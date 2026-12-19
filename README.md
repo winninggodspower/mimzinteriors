@@ -1,6 +1,37 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
+## Image storage migration: Cloudinary to Cloudflare R2
+
+New admin uploads use Cloudflare R2. Existing public Cloudinary images can be copied to R2 and their MongoDB URLs and object keys updated with the migration script.
+
+1. Create an R2 bucket, generate an R2 API token with object read/write permissions for that bucket, and connect a public custom domain to the bucket. Set `R2_PUBLIC_BASE_URL` to that HTTPS domain.
+2. Configure the bucket's CORS policy to allow `PUT` from your production site and `http://localhost:3000`, with the `Content-Type` request header.
+3. Configure these environment variables locally and in the app hosting environment:
+   - `CLOUDFLARE_ACCOUNT_ID`
+   - `R2_ACCESS_KEY_ID`
+   - `R2_SECRET_ACCESS_KEY`
+   - `R2_BUCKET_NAME`
+   - `R2_PUBLIC_BASE_URL`
+   - `MONGODB_URI` (needed for the migration script)
+   - Keep `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` set during cutover so existing Cloudinary-backed records can still be deleted.
+4. Preview the number of records that will be migrated, then run the copy:
+
+   ```bash
+   node --env-file=.env.local scripts/migrate-cloudinary-to-r2.cjs --dry-run
+   node --env-file=.env.local scripts/migrate-cloudinary-to-r2.cjs
+   ```
+
+The script copies images without deleting their Cloudinary originals. It is safe to rerun: only records that still point to `res.cloudinary.com` are migrated. Verify the site and R2 objects before removing the Cloudinary credentials or subscription. R2's public domain must be configured before building the app so Next.js can allow it as an image source.
+
 ## Getting Started
+
+Copy `.env.example` to `.env.local` and fill in the values before running the app:
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+Keep `.env.local` private; it is ignored by Git.
 
 First, run the development server:
 

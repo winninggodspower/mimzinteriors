@@ -63,7 +63,7 @@ export default function CatalogMediaUploadForm({
   entityLabel = "Project",
   showLayoutFields = true,
   allowedSlots = ["row", "column"],
-  cloudinaryFolder,
+  uploadFolder,
 }) {
   const [state, formAction] = useActionState(action, initialState)
   const [selectedFiles, setSelectedFiles] = useState([])
@@ -166,7 +166,7 @@ export default function CatalogMediaUploadForm({
           return
         }
 
-        if (!cloudinaryFolder || selectedFiles.length === 0) {
+        if (!uploadFolder || selectedFiles.length === 0) {
           setFileError("Select at least one image.")
           return
         }
@@ -175,7 +175,7 @@ export default function CatalogMediaUploadForm({
         setIsUploading(true)
 
         try {
-          const uploadedImages = await uploadImagesDirectly(selectedFiles, cloudinaryFolder, bulkUploadLimits)
+          const uploadedImages = await uploadImagesDirectly(selectedFiles, uploadFolder, bulkUploadLimits)
           const formData = new FormData(form)
           formData.delete("images")
           formData.append("uploadedImages", JSON.stringify(uploadedImages))

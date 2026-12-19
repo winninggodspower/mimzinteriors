@@ -7,10 +7,13 @@ export async function uploadImagesDirectly(files, folder, limits) {
     throw new Error(errorMessage)
   }
 
-  const signatureResponse = await fetch("/api/admin/cloudinary-signature", {
+  const signatureResponse = await fetch("/api/admin/r2-upload", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ folder }),
+    body: JSON.stringify({
+      folder,
+      files: files.map((file) => ({ type: file.type, size: file.size })),
+    }),
   })
 
   const signatureData = await signatureResponse.json()
@@ -20,27 +23,21 @@ export async function uploadImagesDirectly(files, folder, limits) {
   }
 
   return Promise.all(
-    files.map(async (file) => {
-      const uploadData = new FormData()
-      uploadData.append("file", file)
-      uploadData.append("api_key", signatureData.apiKey)
-      uploadData.append("folder", signatureData.folder)
-      uploadData.append("signature", signatureData.signature)
-      uploadData.append("timestamp", String(signatureData.timestamp))
-
-      const uploadResponse = await fetch(
-        `https://api.cloudinary.com/v1_1/${signatureData.cloudName}/image/upload`,
-        { method: "POST", body: uploadData },
-      )
-      const result = await uploadResponse.json()
+    signatureData.uploads.map(async (upload, index) => {
+      const file = files[index]
+      const uploadResponse = await fetch(upload.uploadUrl, {
+        method: "PUT",
+        headers: { "Content-Type": upload.contentType },
+        body: file,
+      })
 
       if (!uploadResponse.ok) {
-        throw new Error(result.error?.message || `Failed to upload "${file.name}".`)
+        throw new Error(`Failed to upload "${file.name}".`)
       }
 
       return {
-        secure_url: result.secure_url,
-        public_id: result.public_id,
+        secure_url: upload.secure_url,
+        public_id: upload.public_id,
       }
     }),
   )

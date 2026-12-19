@@ -6,13 +6,13 @@ import dbConnect from "@/lib/mongoose"
 import Project from "@/models/project"
 import ProjectMedia from "@/models/projectMedia"
 import {
-  destroyCloudinaryImage,
+  destroyStoredImage,
   getSafeOrderStart,
   getUploadedImages,
   VALID_MEDIA_SLOTS,
-} from "@/lib/cloudinary"
+} from "@/lib/r2"
 
-const PROJECT_CLOUDINARY_FOLDER = "mimzinteriors/projects"
+const PROJECT_UPLOAD_FOLDER = "mimzinteriors/projects"
 
 export async function getAdminProjects() {
   await dbConnect()
@@ -72,7 +72,7 @@ export async function createProjectAction(formData) {
     throw new Error("Title and description are required")
   }
 
-  const [uploaded] = getUploadedImages(formData, PROJECT_CLOUDINARY_FOLDER)
+  const [uploaded] = getUploadedImages(formData, PROJECT_UPLOAD_FOLDER)
   await dbConnect()
 
   await Project.create({
@@ -112,7 +112,7 @@ export async function createProjectFormAction(previousState, formData) {
 export async function uploadProjectMediaAction(formData) {
   const projectId = String(formData.get("projectId") || "").trim()
   const slot = String(formData.get("slot") || "column").trim().toLowerCase()
-  const uploadedResults = getUploadedImages(formData, PROJECT_CLOUDINARY_FOLDER)
+  const uploadedResults = getUploadedImages(formData, PROJECT_UPLOAD_FOLDER)
 
   if (!projectId) {
     throw new Error("Project id is required")
@@ -211,7 +211,7 @@ export async function deleteProjectMediaAction(formData) {
     throw new Error("Media not found")
   }
 
-  await destroyCloudinaryImage(media.imagePublicId, "project image")
+  await destroyStoredImage(media.imagePublicId, media.imageUrl, "project image")
   await ProjectMedia.deleteOne({ _id: mediaId })
 
   revalidatePath("/admin/project")
@@ -327,10 +327,10 @@ export async function deleteProjectAction(formData) {
   }
 
   const mediaItems = await ProjectMedia.find({ projectId }).lean()
-  await destroyCloudinaryImage(project.imagePublicId, "project profile image")
+  await destroyStoredImage(project.imagePublicId, project.profileImage, "project profile image")
 
   await Promise.all(
-    mediaItems.map((media) => destroyCloudinaryImage(media.imagePublicId, "project media image")),
+    mediaItems.map((media) => destroyStoredImage(media.imagePublicId, media.imageUrl, "project media image")),
   )
 
   await Promise.all([
